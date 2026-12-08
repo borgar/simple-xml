@@ -46,18 +46,27 @@ function writeNode (node: Node, out: { s: string }): void {
     for (const attr of node[ATTRS]) {
       open += ' ' + attr.fullName + '="' + escape(attr.value, true) + '"';
     }
-    out.s += open;
-    const mark = out.s.length;
-    out.s += '>';
+    if (!node.childNodes.some(printsText)) {
+      out.s += open + ' />';
+      return;
+    }
+    out.s += open + '>';
     for (const child of node.childNodes) {
       writeNode(child, out);
     }
-    // an element whose children print as nothing closes itself
-    if (out.s.length === mark + 1) {
-      out.s = out.s.slice(0, mark) + ' />';
-    }
-    else {
-      out.s += '</' + tagName + '>';
-    }
+    out.s += '</' + tagName + '>';
   }
+}
+
+/**
+ * Tells whether `writeNode` writes anything for a node.
+ *
+ * @param node The node to check.
+ * @returns False if the node prints as nothing.
+ */
+function printsText (node: Node): boolean {
+  const type = node.nodeType;
+  return type === TEXT_NODE
+    ? (node as TextNode).data !== ''
+    : type === CDATA_SECTION_NODE || isElement(node);
 }
