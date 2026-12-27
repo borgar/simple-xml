@@ -120,6 +120,16 @@ describe('querySelectorAll', () => {
     expect(domRoot.querySelectorAll('li:nth-last-of-type(4)').length).toBe(9);
   });
 
+  it('matches the first three children with -n+3', () => {
+    const root = parseXML('<root><a/><b/><c/><d/></root>').root!;
+    expect(root.querySelectorAll(':nth-child(-n+3)').map(el => el.localName)).toEqual([ 'a', 'b', 'c' ]);
+  });
+
+  it('counts backwards with an explicit negative step', () => {
+    const root = parseXML('<root><a/><b/><c/><d/></root>').root!;
+    expect(root.querySelectorAll(':nth-last-child(-2n+3)').map(el => el.localName)).toEqual([ 'b', 'd' ]);
+  });
+
   it('div:nth-child(2n+1)', () => {
     expect(domRoot.querySelectorAll('div:nth-child(2n+1)').length).toBe(26);
   });
