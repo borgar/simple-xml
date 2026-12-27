@@ -111,7 +111,7 @@ export const FILTERS: Record<string, Filter> = {
     const found = [];
     const m = re_nthValue.exec(s);
     if (m) {
-      const interval = +(m.at(1) || 0) + +(m.at(2) ?? 1);
+      const interval = (m[1] === '-' ? -1 : 1) * Number(m[2] ?? 1);
       const offset = +((m[3] || '').slice(1));
       for (const elm of elms) {
         let siblings = [ elm ];
